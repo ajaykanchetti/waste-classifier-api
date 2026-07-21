@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+raw_data/
+data/train/
+data/val/
+*.md
+tests/
+.DS_Store
+saved_models/last_checkpoint.pth

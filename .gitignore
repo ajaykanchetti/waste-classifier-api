@@ -1,0 +1,21 @@
+venv/
+__pycache__/
+*.pyc
+data/train/
+data/val/
+raw_data/
+
+# Keep trained weights, class names, and evaluation artefacts in version control
+# so Render can COPY them into the Docker image during build.
+# saved_models/*.pth   <-- intentionally NOT ignored
+# saved_models/*.json  <-- intentionally NOT ignored
+# saved_models/*.png   <-- intentionally NOT ignored
+
+# Only ignore the rolling training checkpoint (it's large and not needed for serving)
+saved_models/last_checkpoint.pth
+
+.DS_Store
+*.egg-info/
+dist/
+build/
+.env
