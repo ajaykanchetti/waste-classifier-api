@@ -1,12 +1,15 @@
 # ♻️ EcoSort AI — Smart Waste Sorting & Recycling Classifier
 
+> 🌐 **Live Web Application Demo**: [https://waste-classifier-api-ogic.onrender.com](https://waste-classifier-api-ogic.onrender.com)
+
 EcoSort AI is an end-to-end computer vision application powered by **PyTorch EfficientNet-B0 transfer learning** and **FastAPI**. It classifies waste images into 6 categories (*cardboard, glass, metal, paper, plastic, trash*) and provides real-time recycling bin colors, disposal steps, and environmental tips.
 
 ---
 
 ## ✨ Features
 
-- 🎨 **Modern Web Application UI**: Built-in glassmorphism dashboard served directly at `http://127.0.0.1:8000/`.
+- 🌐 **Live Online Demo**: Deployed on Render at [https://waste-classifier-api-ogic.onrender.com](https://waste-classifier-api-ogic.onrender.com).
+- 🎨 **Modern Web Application UI**: Built-in glassmorphism dashboard served directly at `/`.
 - 📷 **Multiple Input Modes**: Drag & drop image files, browse local photos, or stream directly from your live webcam.
 - ⚡ **1-Click Preset Samples**: Includes pre-loaded test images for instant testing without searching for photos.
 - 📊 **Confidence & Probability Breakdown**: Visual animated progress bars for all 6 target classes.
@@ -17,7 +20,7 @@ EcoSort AI is an end-to-end computer vision application powered by **PyTorch Eff
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick Start (Local Run)
 
 ### 1. Install Dependencies
 
@@ -29,7 +32,7 @@ pip install -r requirements.txt
 
 ### 2. Launch Application
 
-Launch the application with a single command:
+Launch the application locally with a single command:
 
 ```bash
 python run.py
