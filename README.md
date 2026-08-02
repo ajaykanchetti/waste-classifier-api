@@ -1,98 +1,103 @@
-# ♻️ Waste Classifier API
+# ♻️ EcoSort AI — Smart Waste Sorting & Recycling Classifier
 
-An end-to-end computer vision REST API that classifies recycling waste into 6 categories (**cardboard**, **glass**, **metal**, **paper**, **plastic**, **trash**) using PyTorch transfer learning on **EfficientNet-B0**, served with **FastAPI** and containerized with **Docker**.
-
----
-
-## 🚀 Features
-
-- **EfficientNet-B0 Backbone:** 88.7% validation accuracy using a two-phase transfer learning approach (feature extraction + fine-tuning).
-- **Resumable Epoch Training:** Saves state checkpoints after every epoch to prevent progress loss.
-- **Low Latency REST API:** High-throughput FastAPI service with model preloading for real-time inference (~240ms on CPU).
-- **Containerized Deployment:** Ready for cloud hosting on Render.com via Docker.
+EcoSort AI is an end-to-end computer vision application powered by **PyTorch EfficientNet-B0 transfer learning** and **FastAPI**. It classifies waste images into 6 categories (*cardboard, glass, metal, paper, plastic, trash*) and provides real-time recycling bin colors, disposal steps, and environmental tips.
 
 ---
 
-## 📊 Model Performance
+## ✨ Features
 
-| Class | Precision | Recall | F1-Score | Support |
-|---|---|---|---|---|
-| **cardboard** | 0.99 | 0.93 | 0.95 | 80 |
-| **glass** | 0.91 | 0.90 | 0.90 | 100 |
-| **metal** | 0.84 | 0.90 | 0.87 | 82 |
-| **paper** | 0.91 | 0.91 | 0.91 | 118 |
-| **plastic** | 0.87 | 0.88 | 0.87 | 96 |
-| **trash** | 0.63 | 0.63 | 0.63 | 27 |
-| **Overall Accuracy** | | | **88.7%** | **503** |
-
----
-
-## 🛠️ API Quickstart
-
-### Run locally with Uvicorn:
-```bash
-python -m uvicorn app.main:app --port 8000
-```
-
-### Health Check:
-```bash
-curl http://127.0.0.1:8000/health
-```
-
-### Predict Image Class:
-```bash
-curl -X POST "http://127.0.0.1:8000/predict" \
-     -F "file=@data/val/plastic/plastic10.jpg"
-```
-
-#### Sample JSON Response:
-```json
-{
-  "predicted_class": "plastic",
-  "confidence": 0.8777,
-  "probabilities": {
-    "cardboard": 0.0002,
-    "glass": 0.0702,
-    "metal": 0.0171,
-    "paper": 0.0074,
-    "plastic": 0.8777,
-    "trash": 0.0274
-  },
-  "inference_time_ms": 243.29
-}
-```
+- 🎨 **Modern Web Application UI**: Built-in glassmorphism dashboard served directly at `http://127.0.0.1:8000/`.
+- 📷 **Multiple Input Modes**: Drag & drop image files, browse local photos, or stream directly from your live webcam.
+- ⚡ **1-Click Preset Samples**: Includes pre-loaded test images for instant testing without searching for photos.
+- 📊 **Confidence & Probability Breakdown**: Visual animated progress bars for all 6 target classes.
+- ♻️ **Recycling Guidance**: Bin color indicators, step-by-step cleaning instructions, and environmental impact tips.
+- 📁 **Batch Processing**: Upload up to 20 images simultaneously for bulk classification.
+- 🛡️ **Robust Model Fallback**: Graceful startup with pretrained EfficientNet-B0 weights if custom checkpoints are absent.
+- 🔌 **REST API & CORS**: Full OpenAPI documentation at `/docs` with cross-origin support.
 
 ---
 
-## 🐳 Running with Docker
+## 🚀 Quick Start
+
+### 1. Install Dependencies
+
+Ensure Python 3.10+ is installed, then run:
 
 ```bash
-docker build -t waste-classifier-api .
-docker run -p 8000:8000 waste-classifier-api
+pip install -r requirements.txt
+```
+
+### 2. Launch Application
+
+Launch the application with a single command:
+
+```bash
+python run.py
+```
+
+Open your browser and navigate to:
+- 🌐 **Web Dashboard UI**: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+- 📚 **Swagger API Docs**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+---
+
+## 🏋️ Model Training (Optional)
+
+To train or fine-tune the EfficientNet-B0 model on your own waste dataset:
+
+1. Arrange your images into the standard directory structure:
+   ```text
+   data/
+   ├── train/
+   │   ├── cardboard/
+   │   ├── glass/
+   │   ├── metal/
+   │   ├── paper/
+   │   ├── plastic/
+   │   └── trash/
+   └── val/
+       └── ...
+   ```
+2. Start training:
+   ```bash
+   python src/train.py --data_dir data --epochs 15 --batch_size 32
+   ```
+
+---
+
+## 🧪 Running Tests
+
+Run the unit test suite:
+
+```bash
+python -m pytest tests/test_api.py
 ```
 
 ---
 
-## 📁 Repository Structure
+## 📂 Project Structure
 
-```
+```text
 waste-classifier-api/
 ├── app/
-│   ├── main.py          # FastAPI endpoints & lifespan context
-│   └── model_loader.py  # Preloads PyTorch model & runs inference
+│   ├── main.py              # FastAPI server & static routing
+│   ├── model_loader.py      # PyTorch model loader & inference engine
+│   ├── waste_info.py        # Recycling guidelines & metadata dictionary
+│   └── static/
+│       ├── index.html       # Web Dashboard HTML structure
+│       ├── style.css        # Glassmorphism dark mode CSS design system
+│       ├── app.js           # Interactive UI logic & webcam stream
+│       └── samples/         # Preset test sample images
 ├── saved_models/
-│   ├── best_model.pth   # Trained EfficientNet-B0 weights (~15 MB)
-│   ├── class_names.json # Class label mapping
-│   ├── history.json     # Train/Val accuracy/loss history
-│   └── confusion_matrix.png
+│   ├── best_model.pth       # Trained PyTorch EfficientNet weights
+│   └── class_names.json     # Waste target classes JSON
 ├── src/
-│   ├── dataset.py       # DataLoaders & ImageNet normalization
-│   ├── train.py         # 2-Phase training loop with resume support
-│   ├── evaluate.py      # Classification report & confusion matrix
-│   └── predict.py       # CLI inference script
-├── Dockerfile           # Production container build definition
-├── .dockerignore
-├── .gitignore
-├── requirements.txt
-└── README.md
+│   ├── dataset.py           # PyTorch ImageFolder transforms & DataLoaders
+│   ├── train.py             # 2-Phase transfer learning training script
+│   └── predict.py           # CLI prediction utility
+├── tests/
+│   └── test_api.py          # Pytest API test suite
+├── run.py                   # Application entrypoint launcher
+├── requirements.txt         # Dependencies
+└── README.md                # Documentation
 ```

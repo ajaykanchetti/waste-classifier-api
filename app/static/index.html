@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoSort AI — Smart Waste Classification & Recycling Assistant</title>
+  <meta name="description" content="AI-powered waste classifier using EfficientNet transfer learning for instant recycling identification, bin guidance, and eco disposal tips.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-background"></div>
+
+  <!-- Header Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-icon">♻️</div>
+        <div class="brand-text">
+          <span class="brand-title">EcoSort <span class="accent-text">AI</span></span>
+          <span class="brand-subtitle">Waste Classifier & Recycling Guide</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="model-badge" id="modelStatusBadge">
+          <span class="pulse-dot"></span>
+          <span id="modelDeviceText">AI System Active</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="main-wrapper">
+    <!-- Hero Banner -->
+    <section class="hero-section">
+      <h1 class="hero-title">Classify Waste. Recycle Smarter.</h1>
+      <p class="hero-desc">Upload an image or capture from webcam to get instant waste category predictions, bin colors, and step-by-step eco disposal instructions.</p>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-nav" aria-label="Classifier modes">
+      <button class="tab-btn active" data-tab="singleTab" id="tabBtnSingle">
+        <span class="tab-icon">📷</span> Single Image Classifier
+      </button>
+      <button class="tab-btn" data-tab="batchTab" id="tabBtnBatch">
+        <span class="tab-icon">📁</span> Batch Processing
+      </button>
+    </nav>
+
+    <!-- TAB 1: Single Image Classifier -->
+    <div class="tab-content active" id="singleTab">
+      <div class="workspace-grid">
+        
+        <!-- Left: Upload & Input Controls -->
+        <div class="input-panel card-glass">
+          <div class="panel-header">
+            <h2 class="panel-title">Upload Waste Image</h2>
+            <span class="panel-badge">JPG, PNG, WEBP</span>
+          </div>
+
+          <!-- Drag and Drop Dropzone -->
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept="image/*" class="file-input" hidden>
+            <div class="dropzone-content" id="dropzoneContent">
+              <div class="upload-icon-wrapper">
+                <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+              </div>
+              <p class="dropzone-text">Drag & drop your waste image here</p>
+              <p class="dropzone-sub">or <button class="link-btn" type="button" id="browseBtn">browse local file</button></p>
+            </div>
+
+            <!-- Image Preview Box -->
+            <div class="preview-box hidden" id="previewBox">
+              <img id="imagePreview" src="" alt="Selected waste preview">
+              <button class="remove-btn" id="removeImgBtn" title="Remove image">✕</button>
+            </div>
+          </div>
+
+          <!-- Camera Stream Controls -->
+          <div class="camera-controls">
+            <button class="btn btn-secondary w-full" id="toggleCamBtn">
+              <span>📹</span> Use Live Webcam
+            </button>
+            <div class="webcam-container hidden" id="webcamContainer">
+              <video id="webcamVideo" autoplay playsinline></video>
+              <canvas id="webcamCanvas" class="hidden"></canvas>
+              <div class="webcam-actions">
+                <button class="btn btn-primary" id="captureCamBtn">📸 Snap Picture</button>
+                <button class="btn btn-ghost" id="closeCamBtn">Close Camera</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Test Presets -->
+          <div class="presets-section">
+            <h3 class="presets-title">Quick Test Presets (1-Click)</h3>
+            <div class="preset-chips" id="presetChips">
+              <button class="chip" data-sample="plastic.jpg">🧴 Plastic Bottle</button>
+              <button class="chip" data-sample="glass.jpg">🍾 Glass Bottle</button>
+              <button class="chip" data-sample="cardboard.jpg">📦 Cardboard Box</button>
+              <button class="chip" data-sample="metal.jpg">🥫 Metal Can</button>
+              <button class="chip" data-sample="paper.jpg">📄 Paper Sheet</button>
+              <button class="chip" data-sample="trash.jpg">🗑️ General Trash</button>
+            </div>
+          </div>
+
+          <!-- Classification Trigger Button -->
+          <button class="btn btn-accent btn-lg w-full" id="classifyBtn" disabled>
+            <span id="classifyBtnText">Classify Waste</span>
+            <span class="btn-spinner hidden" id="classifySpinner"></span>
+          </button>
+        </div>
+
+        <!-- Right: Results & Guidance Display -->
+        <div class="results-panel card-glass">
+          
+          <!-- Empty State when no classification is run -->
+          <div class="empty-results" id="emptyResults">
+            <div class="empty-icon">🍃</div>
+            <h3>No Image Classified Yet</h3>
+            <p>Select or upload an image on the left, or click a quick preset to view detailed AI prediction and recycling instructions.</p>
+          </div>
+
+          <!-- Active Result Content -->
+          <div class="result-content hidden" id="resultContent">
+            
+            <!-- Top Prediction Header -->
+            <div class="prediction-header" id="predictionHeader">
+              <div class="category-icon-wrapper" id="categoryIcon">♻️</div>
+              <div class="category-info">
+                <span class="category-tag" id="categoryTypeTag">Recyclable</span>
+                <h2 class="category-name" id="categoryName">Plastic</h2>
+                <div class="confidence-bar-wrapper">
+                  <span class="confidence-text">Confidence: <strong id="confidenceVal">98.4%</strong></span>
+                  <div class="confidence-track">
+                    <div class="confidence-fill" id="confidenceFill" style="width: 98.4%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bin Guideline Card -->
+            <div class="bin-guideline-card" id="binGuidelineCard">
+              <div class="bin-header">
+                <span class="bin-icon">🗑️</span>
+                <div>
+                  <span class="bin-label">Recommended Bin Color</span>
+                  <div class="bin-name" id="binName">Yellow / Plastic Bin</div>
+                </div>
+              </div>
+              
+              <div class="instructions-section">
+                <h4>Disposal Instructions:</h4>
+                <ul class="instructions-list" id="instructionsList">
+                  <li>Empty liquids and rinse container completely.</li>
+                </ul>
+              </div>
+
+              <div class="eco-tip-box">
+                <span class="tip-icon">💡</span>
+                <p id="ecoTipText">Recycling plastic reduces environmental contamination.</p>
+              </div>
+            </div>
+
+            <!-- Full Class Probability Breakdown -->
+            <div class="probabilities-section">
+              <h3>Probability Distribution</h3>
+              <div class="probability-list" id="probabilityList">
+                <!-- Dynamic breakdown items -->
+              </div>
+            </div>
+
+            <!-- Performance Footer -->
+            <div class="meta-footer">
+              <span id="latencyText">⚡ Inference: 42ms</span>
+              <span id="fallbackNotice" class="badge-subtle hidden">ImageNet Fallback</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 2: Batch Processing -->
+    <div class="tab-content hidden" id="batchTab">
+      <div class="card-glass batch-wrapper">
+        <div class="panel-header">
+          <div>
+            <h2>Batch Waste Classification</h2>
+            <p>Upload up to 20 images at once to classify an entire collection of waste photos.</p>
+          </div>
+        </div>
+
+        <div class="batch-upload-area" id="batchDropzone">
+          <input type="file" id="batchFileInput" accept="image/*" multiple class="file-input" hidden>
+          <div class="dropzone-content">
+            <div class="upload-icon-wrapper">📁</div>
+            <p class="dropzone-text">Drag & drop multiple images or click to select files</p>
+            <button class="btn btn-secondary mt-2" type="button" id="batchBrowseBtn">Select Multiple Files</button>
+          </div>
+        </div>
+
+        <div class="batch-summary hidden" id="batchSummary">
+          <div class="summary-stat-grid" id="summaryStatGrid"></div>
+          <div class="batch-gallery" id="batchGallery"></div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- History Drawer Section -->
+    <section class="history-section">
+      <div class="history-header">
+        <h3>Recent Scan History</h3>
+        <button class="btn btn-ghost btn-sm" id="clearHistoryBtn">Clear History</button>
+      </div>
+      <div class="history-grid" id="historyGrid">
+        <p class="text-muted" id="emptyHistoryMsg">No recent scans in this session.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p>EcoSort AI Waste Classifier • Powered by EfficientNet-B0 & PyTorch</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
